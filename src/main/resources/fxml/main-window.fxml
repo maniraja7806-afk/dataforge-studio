@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.Circle?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.dataforge.studio.controller.MainWindowController"
+            prefWidth="1440" prefHeight="880"
+            styleClass="root">
+
+    <top>
+        <VBox spacing="0">
+            <!-- Brand + Top Menu Bar -->
+            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="top-brand-bar">
+                <HBox alignment="CENTER_LEFT" spacing="8" fx:id="logoContainer">
+                    <Label text="DataForge Studio" styleClass="brand-title"/>
+                    <Label text="SQL IDE" styleClass="brand-badge"/>
+                </HBox>
+                <MenuBar fx:id="menuBar" HBox.hgrow="ALWAYS">
+                    <Menu text="File">
+                        <MenuItem text="New SQL Tab" onAction="#onNewSqlTab" accelerator="Shortcut+N"/>
+                        <MenuItem text="Open SQL File..." onAction="#onOpenSqlFile" accelerator="Shortcut+O"/>
+                        <MenuItem text="Save SQL File" onAction="#onSaveSqlFile" accelerator="Shortcut+S"/>
+                        <SeparatorMenuItem/>
+                        <MenuItem text="Import Data (CSV / JSON / SQL)..." onAction="#onOpenImportWizard"/>
+                        <MenuItem text="Export Connection Profiles (No Credentials)..." onAction="#onExportProfiles"/>
+                        <MenuItem text="Import Connection Profiles..." onAction="#onImportProfiles"/>
+                        <SeparatorMenuItem/>
+                        <MenuItem text="Exit" onAction="#onExit"/>
+                    </Menu>
+                    <Menu text="Edit">
+                        <MenuItem text="Find..." onAction="#onFind" accelerator="Shortcut+F"/>
+                        <MenuItem text="Replace..." onAction="#onReplace" accelerator="Shortcut+H"/>
+                        <SeparatorMenuItem/>
+                        <MenuItem text="Format SQL" onAction="#onFormatSql" accelerator="Shortcut+Shift+F"/>
+                        <MenuItem text="Toggle Comment" onAction="#onToggleComment" accelerator="Shortcut+SLASH"/>
+                        <MenuItem text="Trigger Autocomplete" onAction="#onTriggerAutocomplete" accelerator="Shortcut+SPACE"/>
+                    </Menu>
+                    <Menu text="View">
+                        <CheckMenuItem fx:id="toggleSidebarItem" text="Show Left Sidebar" selected="true" onAction="#onTogglePanels"/>
+                        <CheckMenuItem fx:id="toggleInspectorItem" text="Show Right Inspector" selected="true" onAction="#onTogglePanels"/>
+                        <CheckMenuItem fx:id="toggleBottomItem" text="Show Bottom Panel" selected="true" onAction="#onTogglePanels"/>
+                        <SeparatorMenuItem/>
+                        <MenuItem text="Refresh Database Explorer" onAction="#onRefreshExplorer"/>
+                    </Menu>
+                    <Menu text="Database">
+                        <MenuItem text="New Connection..." onAction="#onNewConnection"/>
+                        <MenuItem text="New Connection Group..." onAction="#onNewConnectionGroup"/>
+                        <SeparatorMenuItem/>
+                        <MenuItem text="Create Table Designer..." onAction="#onOpenNewTableDesigner"/>
+                        <MenuItem text="Open ER Diagram..." onAction="#onOpenErDiagram"/>
+                        <SeparatorMenuItem/>
+                        <MenuItem text="Begin Transaction" onAction="#onBeginTransaction"/>
+                        <MenuItem text="Commit Transaction" onAction="#onCommitTransaction"/>
+                        <MenuItem text="Rollback Transaction" onAction="#onRollbackTransaction"/>
+                    </Menu>
+                    <Menu text="Query">
+                        <MenuItem text="Execute Statement / Selection" onAction="#onExecuteQuery" accelerator="Shortcut+ENTER"/>
+                        <MenuItem text="Execute Full Script" onAction="#onExecuteScript" accelerator="Shortcut+Shift+ENTER"/>
+                        <MenuItem text="Execute (F5)" onAction="#onExecuteQuery" accelerator="F5"/>
+                        <MenuItem text="Cancel Running Query" onAction="#onCancelQuery"/>
+                        <SeparatorMenuItem/>
+                        <MenuItem text="Explain / Analyze Query" onAction="#onExplainQuery"/>
+                        <MenuItem text="Save Query to Library..." onAction="#onSaveQueryToLibrary"/>
+                    </Menu>
+                    <Menu text="Tools">
+                        <MenuItem text="Schema Comparison &amp; Migration..." onAction="#onOpenSchemaComparison"/>
+                        <MenuItem text="Database Backup &amp; Restore..." onAction="#onOpenBackupRestore"/>
+                        <MenuItem text="Create Custom SQL Snippet..." onAction="#onCreateSnippet"/>
+                    </Menu>
+                    <Menu text="Window">
+                        <MenuItem text="Next Tab" onAction="#onNextTab" accelerator="Shortcut+TAB"/>
+                        <MenuItem text="Close Current Tab" onAction="#onCloseCurrentTab" accelerator="Shortcut+W"/>
+                        <MenuItem text="Close All Tabs" onAction="#onCloseAllTabs"/>
+                    </Menu>
+                    <Menu text="Settings">
+                        <MenuItem text="Preferences..." onAction="#onOpenSettings"/>
+                        <MenuItem text="About DataForge Studio" onAction="#onAbout"/>
+                    </Menu>
+                </MenuBar>
+            </HBox>
+
+            <!-- Action Toolbar -->
+            <ToolBar styleClass="main-toolbar">
+                <Button text="+ Connection" onAction="#onNewConnection"/>
+                <Button text="+ SQL Tab" onAction="#onNewSqlTab"/>
+                <Separator/>
+                <Label text="Active:"/>
+                <ComboBox fx:id="activeConnectionCombo" prefWidth="220" promptText="Select active connection"/>
+                <Separator/>
+                <Button text="Run" styleClass="primary-btn" onAction="#onExecuteQuery"/>
+                <Button text="Run Script" onAction="#onExecuteScript"/>
+                <Button text="Cancel" onAction="#onCancelQuery"/>
+                <Button text="Format" onAction="#onFormatSql"/>
+                <Separator/>
+                <ToggleButton fx:id="autoCommitToggle" text="Auto-Commit" selected="true" onAction="#onToggleAutoCommit"/>
+                <Button fx:id="beginTxnBtn" text="Begin" onAction="#onBeginTransaction"/>
+                <Button fx:id="commitBtn" text="Commit" styleClass="success-btn" onAction="#onCommitTransaction"/>
+                <Button fx:id="rollbackBtn" text="Rollback" styleClass="danger-btn" onAction="#onRollbackTransaction"/>
+                <Separator/>
+                <Button text="ER Diagram" onAction="#onOpenErDiagram"/>
+                <Button text="Schema Diff" onAction="#onOpenSchemaComparison"/>
+                <Button text="Import" onAction="#onOpenImportWizard"/>
+                <Button text="Backup" onAction="#onOpenBackupRestore"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Settings" onAction="#onOpenSettings"/>
+            </ToolBar>
+        </VBox>
+    </top>
+
+    <center>
+        <SplitPane fx:id="outerVerticalSplit" orientation="VERTICAL" dividerPositions="0.74">
+            <SplitPane fx:id="mainHorizontalSplit" orientation="HORIZONTAL" dividerPositions="0.21, 0.78">
+                <!-- LEFT SIDEBAR -->
+                <VBox fx:id="leftSidebarPane" styleClass="panel-surface" minWidth="220">
+                    <HBox styleClass="panel-header" alignment="CENTER_LEFT" spacing="6">
+                        <Label text="EXPLORER &amp; LIBRARY" styleClass="panel-header-title"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Refresh" onAction="#onRefreshExplorer" styleClass="icon-btn"/>
+                    </HBox>
+                    <HBox spacing="6">
+                        <padding><Insets top="6" right="6" bottom="6" left="6"/></padding>
+                        <TextField fx:id="sidebarSearchField" promptText="Filter connections, tables, queries..." HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                    <TabPane VBox.vgrow="ALWAYS" tabClosingPolicy="UNAVAILABLE">
+                        <Tab text="Databases">
+                            <TreeView fx:id="explorerTree"/>
+                        </Tab>
+                        <Tab text="Saved Queries">
+                            <VBox spacing="4">
+                                <ListView fx:id="savedQueriesList" VBox.vgrow="ALWAYS"/>
+                            </VBox>
+                        </Tab>
+                        <Tab text="Snippets">
+                            <VBox spacing="6">
+                                <padding><Insets top="6" right="6" bottom="6" left="6"/></padding>
+                                <HBox spacing="6" alignment="CENTER_LEFT">
+                                    <ComboBox fx:id="snippetCategoryCombo" prefWidth="130"/>
+                                    <Button text="+ New" onAction="#onCreateSnippet"/>
+                                </HBox>
+                                <ListView fx:id="snippetsList" VBox.vgrow="ALWAYS"/>
+                            </VBox>
+                        </Tab>
+                    </TabPane>
+                </VBox>
+
+                <!-- CENTER WORKSPACE -->
+                <TabPane fx:id="centerTabPane" tabClosingPolicy="ALL_TABS"/>
+
+                <!-- RIGHT INSPECTOR PANEL -->
+                <VBox fx:id="rightInspectorPane" styleClass="panel-surface" minWidth="240">
+                    <HBox styleClass="panel-header" alignment="CENTER_LEFT">
+                        <Label text="OBJECT INSPECTOR &amp; ANALYSIS" styleClass="panel-header-title"/>
+                    </HBox>
+                    <TabPane VBox.vgrow="ALWAYS" tabClosingPolicy="UNAVAILABLE">
+                        <Tab text="Properties">
+                            <VBox spacing="6">
+                                <padding><Insets top="6" right="6" bottom="6" left="6"/></padding>
+                                <Label fx:id="inspectorTitleLabel" text="Select an object in the Explorer" style="-fx-font-weight: bold;"/>
+                                <TableView fx:id="propertiesTable" prefHeight="160"/>
+                                <Label text="Columns:" styleClass="panel-header-title"/>
+                                <TableView fx:id="inspectorColumnsTable" VBox.vgrow="ALWAYS"/>
+                                <Label text="Indexes:" styleClass="panel-header-title"/>
+                                <TableView fx:id="inspectorIndexesTable" prefHeight="130"/>
+                            </VBox>
+                        </Tab>
+                        <Tab text="Query Analysis">
+                            <VBox spacing="8">
+                                <padding><Insets top="8" right="8" bottom="8" left="8"/></padding>
+                                <Label text="Measured Execution Metrics" styleClass="panel-header-title"/>
+                                <GridPane hgap="8" vgap="4">
+                                    <Label text="Query Type:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                    <Label fx:id="qaTypeLabel" text="-" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                                    <Label text="Execution Duration:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                    <Label fx:id="qaDurationLabel" text="-" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                                    <Label text="Rows Returned / Affected:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                                    <Label fx:id="qaRowsLabel" text="-" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                                    <Label text="Referenced Tables:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                                    <Label fx:id="qaTablesLabel" text="-" wrapText="true" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                                </GridPane>
+                                <Label text="Masked SQL / Parameters:" styleClass="panel-header-title"/>
+                                <TextArea fx:id="qaMaskedSqlArea" editable="false" prefRowCount="3" wrapText="true"/>
+                                <Label text="Database-Provided Query Plan (EXPLAIN):" styleClass="panel-header-title"/>
+                                <TextArea fx:id="qaExplainPlanArea" editable="false" VBox.vgrow="ALWAYS"
+                                          style="-fx-font-family: 'Consolas', monospace; -fx-font-size: 11.5px;"/>
+                            </VBox>
+                        </Tab>
+                    </TabPane>
+                </VBox>
+            </SplitPane>
+
+            <!-- BOTTOM PANEL -->
+            <VBox fx:id="bottomPanelPane" styleClass="panel-surface">
+                <TabPane VBox.vgrow="ALWAYS" tabClosingPolicy="UNAVAILABLE">
+                    <Tab text="Execution Log &amp; Errors">
+                        <TextArea fx:id="globalLogArea" editable="false"
+                                  style="-fx-font-family: 'Consolas', monospace; -fx-font-size: 12px;"/>
+                    </Tab>
+                    <Tab text="Query History">
+                        <VBox spacing="6">
+                            <padding><Insets top="6" right="6" bottom="6" left="6"/></padding>
+                            <HBox spacing="8" alignment="CENTER_LEFT">
+                                <TextField fx:id="historySearchField" promptText="Search query history..." prefWidth="280"/>
+                                <Button text="Re-run Selected" onAction="#onRerunHistory"/>
+                                <Button text="Toggle Favorite" onAction="#onToggleHistoryFavorite"/>
+                                <Button text="Delete Selected" onAction="#onDeleteHistoryEntry"/>
+                                <Button text="Refresh" onAction="#onRefreshHistory"/>
+                            </HBox>
+                            <TableView fx:id="historyTable" VBox.vgrow="ALWAYS"/>
+                        </VBox>
+                    </Tab>
+                </TabPane>
+            </VBox>
+        </SplitPane>
+    </center>
+
+    <bottom>
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="status-bar">
+            <Circle fx:id="statusDot" radius="5" styleClass="status-dot-disconnected"/>
+            <Label fx:id="statusConnectionLabel" text="Disconnected"/>
+            <Separator orientation="VERTICAL"/>
+            <Label fx:id="statusTransactionLabel" text="Auto-Commit"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="statusInfoLabel" text="DataForge Studio v1.0.0 • Local Storage: SQLite + Windows DPAPI"/>
+        </HBox>
+    </bottom>
+</BorderPane>
